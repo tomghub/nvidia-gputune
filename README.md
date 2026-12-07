@@ -1,7 +1,5 @@
 # nvidia-gputune
-Simple CLI tool for Linux to monitor and tune NVIDIA GPUs (clocks, offsets, fan speed, power) via NVML.
-
-A lightweight Python CLI script to tune and monitor Nvidia GPUs on Linux directly via **NVML** (`libnvidia-ml.so.1`).  
+Simple python CLI tool for Linux to monitor and tune NVIDIA GPUs (clocks, offsets, fan speed, power) via NVML.
 It has **zero external Python dependencies** and works reliably on both **X11** and **Wayland**.
 
 Designed for quick power limiting, clock locking, core clock offsets (e.g. for indirect undervolting), and checking current GPU temperature and fan speed.
@@ -81,8 +79,8 @@ Keep automatic Zero-RPM mode active up to 59 °C, then start a custom fan curve 
 sudo ./nv-gputune.py --fan-curve 59:0,60:30,70:45,80:75,90:100
 ```
 
-Note: A speed of 0 (e.g. 59:0) returns control to the GPU's automatic VBIOS curve up to 59 °C, allowing native Zero-RPM mode to keep the fans stopped (if supported by your card). Values between points are linearly interpolated (with a 2 °C cooldown hysteresis).
-Because --fan-curve runs continuously in the foreground, pressing Ctrl+C exits the script and restores automatic fan control. For permanent background operation, run it as a service (see the systemd / Batocera sections below).
+Note: A speed of `0` (e.g. `59:0`) returns control to the GPU's automatic VBIOS curve up to 59 °C, allowing native Zero-RPM mode to keep the fans stopped (if supported by your card). Values between points are linearly interpolated (with a 2 °C cooldown hysteresis).
+Because `--fan-curve` runs continuously in the foreground, pressing `Ctrl+C` exits the script and restores automatic fan control. For permanent background operation, run it as a service (see the systemd / Batocera sections below).
 
 ***3. Check current status (no sudo required)***
 
@@ -123,7 +121,7 @@ After=multi-user.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 /path/to/nv-gputune.py -p 100 -c 300 1860 -o 100
+ExecStart=/usr/bin/python3 -u /path/to/nv-gputune.py -p 100 -c 300 1860 -o 100
 RemainAfterExit=yes
 Restart=on-failure
 RestartSec=3
@@ -142,7 +140,7 @@ sudo systemctl enable --now nv-gputune.service
 
 ## Batocera
 
-Batocera uses a read-only root filesystem across most of the OS, so persistent user scripts and services live under `/userdata`. You can place the script under e.g. `/userdata/system/add-ons/` and run it after system start via the custom service script `nv_gputune` in `/userdata/system/services/`. 
+Batocera uses a read-only root filesystem across most of the OS, so persistent user scripts and services live under `/userdata`. You can place the script under e.g. `/userdata/system/add-ons/` and run it after system start via the custom service script `nv_gputune` in `/userdata/system/services/`. The service script creates a symlink in `/usr/bin`, so `nv-gputune` can be run from anywhere without a full path.
 
 1. Make both files executable:
 
