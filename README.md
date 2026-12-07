@@ -93,13 +93,13 @@ Because --fan-curve runs continuously in the foreground, pressing Ctrl+C exits t
 Example output:
 
 ```Text
-GPU 0 Status | Powerlimit: 100.0 W (Standard: 130.0 W) | Offset: +100 MHz | Temp: 64 °C | Lüfter: 41 %
-```
-
-Monitor live every second:
-
-```bash
-watch -n 1 ./nv-gputune.py -s
+=== GPU 0: NVIDIA GeForce GTX 1660 SUPER ===
+Load        : 100 % (Mem-Ctrl: 34 %) | P-State: P0
+GPU-Clock   : 1800 MHz | VRAM-Clock: 7000 MHz
+Core-Offset : +100 MHz
+Power       : 98.8 W / Limit: 100.0 W (Standard: 130.0 W, Range: 70–140 W)
+Temperature : 72 °C | Fan-speed: 49 % (Fans: 1, Range: 0–100 %)
+Fan-curve   : active (54:0,55:30,70:45,80:65,90:100) [batocera.conf: 59:0,60:30,70:45,80:65,90:100 -> restart service]
 ```
 
 ***4. Reset to factory defaults***
