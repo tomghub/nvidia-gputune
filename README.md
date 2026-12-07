@@ -18,7 +18,7 @@ Originally written for Batocera, where curve-based undervolting is unavailable.
 - **Set core clock offset** (positive or negative in MHz)
 - **Status check** (current power limit, stock default limit, offset, temperature in °C, fan speed in %)
 - **One-command reset** back to factory defaults
-- **No external dependencies** – uses only the Python standard library (`argparse`, `ctypes`, `sys`)
+- **No external dependencies** – uses only the Python standard library
 
 ---
 
@@ -32,7 +32,7 @@ Originally written for Batocera, where curve-based undervolting is unavailable.
 
 ## Installation
 
-Clone the repository or download `gpu_tune.py` and make it executable:
+Clone the repository or download `nv-gputune.py` and make it executable:
 
 ```bash
 chmod +x nv-gputune.py
@@ -110,7 +110,7 @@ sudo ./nv-gputune.py --reset
 
 ---
 
-## Persistence Across Reboots (system.d)
+## Persistence Across Reboots (systemd)
 
 Settings applied through NVML remain active until the next reboot and are automatically reset by the driver on restart.
 To apply your tuning profile automatically at boot, you can create a simple systemd service:
@@ -122,9 +122,11 @@ Description=Nvidia GPU Tuning
 After=multi-user.target
 
 [Service]
-Type=oneshot
+Type=simple
 ExecStart=/usr/bin/python3 /path/to/nv-gputune.py -p 100 -c 300 1860 -o 100
 RemainAfterExit=yes
+Restart=on-failure
+RestartSec=3
 
 [Install]
 WantedBy=multi-user.target
