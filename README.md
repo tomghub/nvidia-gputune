@@ -36,6 +36,7 @@ Clone the repository or download `gpu_tune.py` and make it executable:
 
 ```bash
 chmod +x nv-gputune.py
+```
 
 ---
 
