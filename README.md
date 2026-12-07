@@ -36,7 +36,6 @@ Clone the repository or download `gpu_tune.py` and make it executable:
 
 ```bash
 chmod +x nv-gputune.py
-```
 
 ---
 
@@ -65,21 +64,18 @@ Caps the power limit at 100 W, locks the max boost clock to 1860 MHz (allowing i
 
 ```bash
 sudo ./nv-gputune.py --power 100 --clocks 300 1860 --offset 100
-```
 
 Short form with immediate status check:
 
 ```bash
 sudo ./nv-gputune.py -p 100 -c 300 1860 -o 100 -s
-```
 
-### 2. Custom fan curve (with Zero-RPM mode)
+***2. Custom fan curve (with Zero-RPM mode)***
 
 Keep automatic Zero-RPM mode active up to 59 °C, then start a custom fan curve at 60 °C:
 
 ```bash
 sudo ./nv-gputune.py --fan-curve 59:0,60:30,70:45,80:75,90:100
-```
 
 Note: A speed of 0 (e.g. 59:0) returns control to the GPU's automatic VBIOS curve up to 59 °C, allowing native Zero-RPM mode to keep the fans stopped (if supported by your card). Values between points are linearly interpolated (with a 2 °C cooldown hysteresis).
 Because --fan-curve runs continuously in the foreground, pressing Ctrl+C exits the script and restores automatic fan control. For permanent background operation, run it as a service (see the systemd / Batocera sections below).
@@ -88,25 +84,21 @@ Because --fan-curve runs continuously in the foreground, pressing Ctrl+C exits t
 
 ```bash
 ./nv-gputune.py -s
-```
 
 Example output:
 
 ```Text
 GPU 0 Status | Powerlimit: 100.0 W (Standard: 130.0 W) | Offset: +100 MHz | Temp: 64 °C | Lüfter: 41 %
-```
 
 Monitor live every second:
 
 ```bash
 watch -n 1 ./nv-gputune.py -s
-```
 
 ***4. Reset to factory defaults***
 
 ```bash
 sudo ./nv-gputune.py --reset
-```
 
 ---
 
@@ -128,13 +120,11 @@ RemainAfterExit=yes
 
 [Install]
 WantedBy=multi-user.target
-```
 
 Enable and start the service:
 
 ```Bash
 sudo systemctl enable --now nv-gputune.service
-```
 
 ---
 
@@ -156,14 +146,13 @@ nv_gputune.min_clock=300
 nv_gputune.max_clock=1860
 nv_gputune.offset=100
 nv_gputune.fan_curve=59:0,60:30,70:45,80:75,90:100
-```
 
 3. Enable and start the service (or toggle nv_gputune in EmulationStation under Main Menu → System Settings → Services):
 
 ```Bash
 batocera-services enable nv_gputune
 batocera-services start nv_gputune
-```
+
 ---
 
 ## Disclaimer
