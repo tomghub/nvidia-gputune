@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+#Drafted with Google AI assistance, reviewed and tested on hardware
+
 import argparse
 import ctypes
 import sys
