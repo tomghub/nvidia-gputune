@@ -11,6 +11,8 @@ Originally written for Batocera, where curve-based undervolting is unavailable.
 
 ## Features
 
+- **Set fixed fan or fan speed curve**
+- **Zero-fan speed is working with fan speed curve**
 - **Set power limit** (in Watts)
 - **Lock GPU clock range** (`MIN` / `MAX` in MHz)
 - **Set core clock offset** (positive or negative in MHz)
@@ -46,8 +48,11 @@ chmod +x nv-gputune.py
 | `--power WATTS` | `-p` | Set power limit in Watts (e.g. `100`) |
 | `--clocks MIN MAX` | `-c` | Lock min/max GPU clock range in MHz (e.g. `300 1860`) |
 | `--offset MHZ` | `-o` | Set core clock offset in MHz (e.g. `100` or `-50`) |
-| `--reset` | `-r` | Reset power limit, clock locks, and offset to factory defaults |
-| `--status` | `-s` | Show current limits, offset, temperature, and fan speed |
+| `--fan SPEED` | `-f` | Set fixed fan speed in % (default: unchanged / auto; use `--reset` to restore auto) |
+| `--fan-curve PAIRS` | | Run continuous fan curve with `TEMP:SPEED` pairs, e.g. `59:0,60:30,70:45,80:75,90:100` (`0` = auto / Zero-RPM; default: disabled) |
+| `--interval SEC` | | Polling interval in seconds for `--fan-curve` (default: `2.0`) |
+| `--reset` | `-r` | Reset power limit, clock locks, offset, and fan control to factory defaults |
+| `--status` | `-s` | Show current load, clocks, offset, power, temperature, fan speed, and active fan curve |
 | `--help` | `-h` | Show help message |
 
 ---
@@ -68,13 +73,16 @@ Short form with immediate status check:
 sudo ./nv-gputune.py -p 100 -c 300 1860 -o 100 -s
 ```
 
-***2. Change a single setting***
+### 2. Custom fan curve (with Zero-RPM mode)
 
-Lower only the power limit to 90 W:
+Keep automatic Zero-RPM mode active up to 59 °C, then start a custom fan curve at 60 °C:
 
 ```bash
-sudo ./nv-gputune.py -p 90
+sudo ./nv-gputune.py --fan-curve 59:0,60:30,70:45,80:75,90:100
 ```
+
+Note: A speed of 0 (e.g. 59:0) returns control to the GPU's automatic VBIOS curve up to 59 °C, allowing native Zero-RPM mode to keep the fans stopped (if supported by your card). Values between points are linearly interpolated (with a 2 °C cooldown hysteresis).
+Because --fan-curve runs continuously in the foreground, pressing Ctrl+C exits the script and restores automatic fan control. For permanent background operation, run it as a service (see the systemd / Batocera sections below).
 
 ***3. Check current status (no sudo required)***
 
@@ -102,7 +110,7 @@ sudo ./nv-gputune.py --reset
 
 ---
 
-## Persistence Across Reboots
+## Persistence Across Reboots (system.d)
 
 Settings applied through NVML remain active until the next reboot and are automatically reset by the driver on restart.
 To apply your tuning profile automatically at boot, you can create a simple systemd service:
@@ -128,6 +136,34 @@ Enable and start the service:
 sudo systemctl enable --now nv-gputune.service
 ```
 
+---
+
+## Batocera
+
+Batocera uses a read-only root filesystem across most of the OS, so persistent user scripts and services live under `/userdata`. You can place the script under e.g. `/userdata/system/add-ons/` and run it after system start via the custom service script `nv_gputune` in `/userdata/system/services/`. 
+
+1. Make both files executable:
+
+   ```bash
+   chmod +x /userdata/system/add-ons/nv-gputune.py
+   chmod +x /userdata/system/services/nv_gputune
+
+2. Configure your desired values in /userdata/system/batocera.conf (by default, nothing is modified unless set here):
+
+```Ini
+nv_gputune.power=100
+nv_gputune.min_clock=300
+nv_gputune.max_clock=1860
+nv_gputune.offset=100
+nv_gputune.fan_curve=59:0,60:30,70:45,80:75,90:100
+```
+
+3. Enable and start the service (or toggle nv_gputune in EmulationStation under Main Menu → System Settings → Services):
+
+```Bash
+batocera-services enable nv_gputune
+batocera-services start nv_gputune
+```
 ---
 
 ## Disclaimer
