@@ -1,4 +1,4 @@
-# nv-gputune
+# nvidia-gputune
 Simple CLI tool for Linux to monitor and tune NVIDIA GPUs (clocks, offsets, fan speed, power) via NVML.
 
 A lightweight Python CLI script to tune and monitor Nvidia GPUs on Linux directly via **NVML** (`libnvidia-ml.so.1`).  
