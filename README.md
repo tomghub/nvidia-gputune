@@ -17,6 +17,9 @@ Originally written for Batocera, where curve-based undervolting is unavailable.
 - **Status check** (current power limit, stock default limit, offset, temperature in °C, fan speed in %)
 - **One-command reset** back to factory defaults
 - **No external dependencies** – uses only the Python standard library
+- **Non-blocking CLI** – applies power limits, clock locks, offsets, and fixed fan speeds immediately and returns to the shell (only `--fan-curve` runs continuously in the background)
+- **X11 & Wayland support** – uses NVML directly, so no `nvidia-settings` or Xorg `Coolbits` configuration is needed
+- **Batocera & standard Linux support** – works with `systemd` on desktop Linux and includes a dedicated Batocera service script (`batocera.conf` integration)
 
 ---
 
@@ -121,7 +124,7 @@ After=multi-user.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 -u /path/to/nv-gputune.py -p 100 -c 300 1860 -o 100
+ExecStart=/usr/bin/python3 -u /path/to/nv-gputune.py -p 100 -c 300 1860 -o 100 --fan-curve 59:0,60:30,70:45,80:75,90:100
 RemainAfterExit=yes
 Restart=on-failure
 RestartSec=3
