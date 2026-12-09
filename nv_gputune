@@ -23,6 +23,19 @@ has_nvidia_gpu() {
     return 1
 }
 
+gpu_matches() {
+    local filter="$1"
+    local info
+    [ -z "$filter" ] && return 0
+    for info in /proc/driver/nvidia/gpus/*/information; do
+        [ -r "$info" ] || continue
+        if grep -i "^Model:" "$info" | grep -qiF "$filter"; then
+            return 0
+        fi
+    done
+    return 1
+}
+
 case "$1" in
     start)
 
@@ -31,6 +44,12 @@ case "$1" in
             echo "Keine aktive Nvidia-GPU gefunden – übersprungen." > "$LOGFILE"
             exit 0
         fi
+
+		GPU_FILTER=$(get_cfg "nv_gputune.gpu")
+		if ! gpu_matches "$GPU_FILTER"; then
+    		echo "GPU doesnt match nv_gputune.gpu='$GPU_FILTER' – Tuning skipped." > "$LOGFILE"
+    		exit 0
+		fi
 	
 		#make symlink for easier access
 		[ -x "$SCRIPT" ] && ln -sf "$SCRIPT" "$BINLINK"
