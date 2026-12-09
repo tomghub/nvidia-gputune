@@ -167,12 +167,14 @@ chmod +x /userdata/system/services/nv_gputune
 3. Configure your desired values in /userdata/system/batocera.conf (by default, nothing is modified unless set here):
 
 ```Ini
+nv_gputune.gpu=1660 SUPER
 nv_gputune.power=100
 nv_gputune.min_clock=300
 nv_gputune.max_clock=1860
 nv_gputune.offset=100
 nv_gputune.fan_curve=59:0,60:30,70:45,80:75,90:100
 ```
+The `nv_gputune.gpu` parameter is optionally and acts as a filter. Settings will be applied only, if gpu model is detected in your system.
 
 4. Enable and start the service (or toggle nv_gputune in EmulationStation under Main Menu → System Settings → Services):
 
