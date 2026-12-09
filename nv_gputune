@@ -41,7 +41,7 @@ case "$1" in
 
  		#do we have a nv card?
 		if ! has_nvidia_gpu; then
-            echo "Keine aktive Nvidia-GPU gefunden – übersprungen." > "$LOGFILE"
+            echo "No active NVIDIA card found – Tuning skipped." > "$LOGFILE"
             exit 0
         fi
 
