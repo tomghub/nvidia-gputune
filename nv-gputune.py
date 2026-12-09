@@ -381,8 +381,20 @@ def configure_gpu(
             print(f"Powerlimit changed: {cur_mw.value / 1000:.1f} W ({cur_mw.value} mW)")
 
         if min_clock is not None and max_clock is not None:
-            check_rc(lib, lib.nvmlDeviceSetGpuLockedClocks(handle, min_clock, max_clock), "SetLockedClocks")
-            print(f"Clockspeed limited to: {min_clock} - {max_clock} MHz")
+            if min_clock == 0 and max_clock == 0:
+                check_rc(lib, lib.nvmlDeviceResetGpuLockedClocks(handle), "ResetLockedClocks")
+                print("Clockspeed lock removed (default)")
+            else:
+                if max_clock == 0:
+                    hw_max = ctypes.c_uint()
+                    check_rc(
+                        lib,
+                        lib.nvmlDeviceGetMaxClockInfo(handle, NVML_CLOCK_GRAPHICS, ctypes.byref(hw_max)),
+                        "GetMaxClock",
+                    )
+                    max_clock = hw_max.value
+                check_rc(lib, lib.nvmlDeviceSetGpuLockedClocks(handle, min_clock, max_clock), "SetLockedClocks")
+                print(f"Clockspeed limited to: {min_clock} - {max_clock} MHz")
 
         if offset_mhz is not None:
             check_rc(lib, lib.nvmlDeviceSetGpcClkVfOffset(handle, offset_mhz), "SetOffset")
