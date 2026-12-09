@@ -15,11 +15,27 @@ get_cfg() {
     fi
 }
 
+has_nvidia_gpu() {
+    local g
+    for g in /proc/driver/nvidia/gpus/*; do
+        [ -d "$g" ] && return 0
+    done
+    return 1
+}
+
 case "$1" in
     start)
-	#make symlink for easier access
-	[ -x "$SCRIPT" ] && ln -sf "$SCRIPT" "$BINLINK"
 
+ 		#do we have a nv card?
+		if ! has_nvidia_gpu; then
+            echo "Keine aktive Nvidia-GPU gefunden – übersprungen." > "$LOGFILE"
+            exit 0
+        fi
+	
+		#make symlink for easier access
+		[ -x "$SCRIPT" ] && ln -sf "$SCRIPT" "$BINLINK"
+
+		#prevent second start
         if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
             exit 0
         fi
