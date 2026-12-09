@@ -96,13 +96,16 @@ Example output:
 
 ```Text
 === GPU 0: NVIDIA GeForce GTX 1660 SUPER ===
-Load        : 100 % (Mem-Ctrl: 34 %) | P-State: P0
-GPU-Clock   : 1800 MHz | VRAM-Clock: 7000 MHz
+Load        : 4 % (Mem-Ctrl: 5 %) | P-State: P8
+GPU-Clock   : 300 MHz (Max: 2235 MHz) | VRAM-Clock: 405 MHz (Max: 7001 MHz)
 Core-Offset : +100 MHz
-Power       : 98.8 W / Limit: 100.0 W (Standard: 130.0 W, Range: 70–140 W)
-Temperature : 72 °C | Fan-speed: 49 % (Fans: 1, Range: 0–100 %)
+Power       : 9.8 W / Limit: 100.0 W (Standard: 130.0 W, Range: 70–140 W)
+Temperature : 37 °C | Fan-speed: 0 % (Fans: 1, Range: 0–100 %)
 Fan-curve   : active (54:0,55:30,70:45,80:65,90:100) [batocera.conf: 59:0,60:30,70:45,80:65,90:100 -> restart service]
 ```
+**Note:** `--status` shows the GPU's hardware max clock, not the clock limit set via `--clocks` (NVML does not provide an API to query locked clocks).
+
+---
 
 ***4. Reset to factory defaults***
 
