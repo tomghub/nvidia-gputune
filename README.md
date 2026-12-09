@@ -174,7 +174,7 @@ nv_gputune.max_clock=1860
 nv_gputune.offset=100
 nv_gputune.fan_curve=59:0,60:30,70:45,80:75,90:100
 ```
-The `nv_gputune.gpu` parameter is optional and acts as a filter. Settings will be applied only, if gpu model is detected in your system.
+The `nv_gputune.gpu` parameter is optional and acts as a filter. Settings will be applied only, if specified gpu model is detected in your system.
 
 ***4. Enable and start the service (or toggle nv_gputune in EmulationStation under Main Menu → System Settings → Services):***
 
