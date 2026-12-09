@@ -146,14 +146,22 @@ sudo systemctl enable --now nv-gputune.service
 
 Batocera uses a read-only root filesystem across most of the OS, so persistent user scripts and services live under `/userdata`. Download both `nv-gputune.py` and the `nv_gputune` service script from this repository: place `nv-gputune.py` under `/userdata/system/add-ons/` and `nv_gputune` in `/userdata/system/services/` (keep the exact filename without `.sh` or hyphens). On start, the service script creates a symlink in `/usr/bin`, so `nv-gputune` can be run from anywhere without a full path.
 
-1. Make both files executable:
+1. Download both files:
+
+```bash
+mkdir -p /userdata/system/add-ons /userdata/system/services
+curl -fsSL -o /userdata/system/add-ons/nv-gputune.py https://raw.githubusercontent.com/tomghub/nvidia-gputune/main/nv-gputune.py
+curl -fsSL -o /userdata/system/services/nv_gputune https://raw.githubusercontent.com/tomghub/nvidia-gputune/main/nv_gputune
+```
+
+2. Make both files executable:
 
 ```bash
 chmod +x /userdata/system/add-ons/nv-gputune.py
 chmod +x /userdata/system/services/nv_gputune
 ```
 
-2. Configure your desired values in /userdata/system/batocera.conf (by default, nothing is modified unless set here):
+3. Configure your desired values in /userdata/system/batocera.conf (by default, nothing is modified unless set here):
 
 ```Ini
 nv_gputune.power=100
@@ -163,7 +171,7 @@ nv_gputune.offset=100
 nv_gputune.fan_curve=59:0,60:30,70:45,80:75,90:100
 ```
 
-3. Enable and start the service (or toggle nv_gputune in EmulationStation under Main Menu → System Settings → Services):
+4. Enable and start the service (or toggle nv_gputune in EmulationStation under Main Menu → System Settings → Services):
 
 ```Bash
 batocera-services enable nv_gputune
