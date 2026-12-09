@@ -13,7 +13,7 @@ Originally written for Batocera, where curve-based undervolting is unavailable.
 - **Zero-fan speed is working with fan speed curve**
 - **Set power limit** (in Watts)
 - **Lock GPU clock range** (`MIN` / `MAX` in MHz)
-- **Set core clock offset** (positive or negative in MHz)
+- **Set core and memory clock offset** (positive or negative in MHz)
 - **Status check** (current power limit, stock default limit, offset, temperature in °C, fan speed in %)
 - **One-command reset** back to factory defaults
 - **No external dependencies** – uses only the Python standard library
