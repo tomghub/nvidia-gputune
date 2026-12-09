@@ -67,6 +67,10 @@ def load_nvml():
     lib.nvmlDeviceSetGpcClkVfOffset.restype = ctypes.c_int
     lib.nvmlDeviceGetGpcClkVfOffset.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)]
     lib.nvmlDeviceGetGpcClkVfOffset.restype = ctypes.c_int
+    lib.nvmlDeviceSetMemClkVfOffset.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    lib.nvmlDeviceSetMemClkVfOffset.restype = ctypes.c_int
+    lib.nvmlDeviceGetMemClkVfOffset.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)]
+    lib.nvmlDeviceGetMemClkVfOffset.restype = ctypes.c_int
     lib.nvmlDeviceGetClockInfo.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]
     lib.nvmlDeviceGetClockInfo.restype = ctypes.c_int
 
@@ -271,8 +275,9 @@ def print_status(lib, handle, gpu_index):
     gpu_name = name_buf.value.decode("utf-8", errors="replace") if query_val(lib.nvmlDeviceGetName, handle, name_buf, 96) else "unknown GPU"
 
     gfx_clk = ctypes.c_uint()
-    mem_clk = ctypes.c_uint()
     cur_off = ctypes.c_int()
+    mem_clk = ctypes.c_uint()
+    mem_off = ctypes.c_int()
     pwr_mw = ctypes.c_uint()
     lim_mw = ctypes.c_uint()
     def_mw = ctypes.c_uint()
@@ -284,8 +289,9 @@ def print_status(lib, handle, gpu_index):
     util = NvmlUtilization()
 
     gfx_str = f"{gfx_clk.value} MHz" if query_val(lib.nvmlDeviceGetClockInfo, handle, NVML_CLOCK_GRAPHICS, ctypes.byref(gfx_clk)) else "N/A"
-    mem_str = f"{mem_clk.value} MHz" if query_val(lib.nvmlDeviceGetClockInfo, handle, NVML_CLOCK_MEM, ctypes.byref(mem_clk)) else "N/A"
     off_str = f"{cur_off.value:+d} MHz" if query_val(lib.nvmlDeviceGetGpcClkVfOffset, handle, ctypes.byref(cur_off)) else "N/A"
+    mem_str = f"{mem_clk.value} MHz" if query_val(lib.nvmlDeviceGetClockInfo, handle, NVML_CLOCK_MEM, ctypes.byref(mem_clk)) else "N/A"
+    mem_off_str = f"{mem_off.value:+d} MHz" if query_val(lib.nvmlDeviceGetMemClkVfOffset, handle, ctypes.byref(mem_off)) else "N/A"
 
     pwr_str = f"{pwr_mw.value / 1000:.1f} W" if query_val(lib.nvmlDeviceGetPowerUsage, handle, ctypes.byref(pwr_mw)) else "N/A"
     lim_str = f"{lim_mw.value / 1000:.1f} W" if query_val(lib.nvmlDeviceGetPowerManagementLimit, handle, ctypes.byref(lim_mw)) else "N/A"
@@ -309,7 +315,7 @@ def print_status(lib, handle, gpu_index):
     print(f"=== GPU {gpu_index}: {gpu_name} ===")
     print(f"Load        : {util_str} | P-State: {pstate_str}")
     print(f"GPU-Clock   : {gfx_str} | VRAM-Clock: {mem_str}")
-    print(f"Core-Offset : {off_str}")
+    print(f"Offsets     : Core: {off_str} | Memory: {mem_off_str}")
     print(f"Power       : {pwr_str} / Limit: {lim_str} (Standard: {def_str}, Range: {range_str})")
     print(f"Temperature : {temp_str} | Fan-speed: {fan_str} (Fans: {num_fans}, Range: {min_fan}–{max_fan} %)")
 
@@ -332,6 +338,7 @@ def configure_gpu(
     min_clock=None,
     max_clock=None,
     offset_mhz=None,
+    mem_offset_mhz=None,
     fan_speed=None,
     fan_curve=None,
     interval=2.0,
@@ -355,9 +362,10 @@ def configure_gpu(
             check_rc(lib, lib.nvmlDeviceSetPowerManagementLimit(handle, default_mw.value), "ResetPowerLimit")
             check_rc(lib, lib.nvmlDeviceResetGpuLockedClocks(handle), "ResetLockedClocks")
             check_rc(lib, lib.nvmlDeviceSetGpcClkVfOffset(handle, 0), "ResetOffset")
+            query_val(lib.nvmlDeviceSetMemClkVfOffset, handle, 0)
             num_fans, _, _ = get_fan_info(lib, handle)
             reset_fans_default(lib, handle, num_fans)
-            print(f"Reset ready: Powerlimit={default_mw.value // 1000} W, reverted clocks/fans, Offset=0 MHz")
+            print(f"Reset ready: Powerlimit={default_mw.value // 1000} W, reverted clocks/fans, Offsets=0 MHz")
 
         if power_watts is not None:
             limit_mw = int(round(power_watts * 1000))
@@ -376,6 +384,12 @@ def configure_gpu(
             check_rc(lib, lib.nvmlDeviceGetGpcClkVfOffset(handle, ctypes.byref(cur_off)), "GetOffset")
             print(f"Core-Offset changed: {cur_off.value:+d} MHz")
 
+        if mem_offset_mhz is not None:
+            check_rc(lib, lib.nvmlDeviceSetMemClkVfOffset(handle, mem_offset_mhz), "SetMemOffset")
+            cur_mem_off = ctypes.c_int()
+            check_rc(lib, lib.nvmlDeviceGetMemClkVfOffset(handle, ctypes.byref(cur_mem_off)), "GetMemOffset")
+            print(f"Mem-Offset changed: {cur_mem_off.value:+d} MHz")
+        
         if fan_speed is not None:
             num_fans, min_fan, max_fan = get_fan_info(lib, handle)
             clamped = max(min_fan, min(max_fan, fan_speed))
@@ -406,6 +420,7 @@ def main():
         help="Limit min/max GPU clock in MHz (e.g. 300 1860)",
     )
     parser.add_argument("-o", "--offset", type=int, help="Core-Offset in MHz (e.g. 100)")
+    parser.add_argument("-m", "--mem-offset", type=int, help="Memory-Offset in MHz (e.g. 500 or -200)")
     parser.add_argument("-f", "--fan", type=int, help="Set fixed fan speed in %% (use --reset to restore auto)")
     parser.add_argument(
         "--fan-curve",
@@ -432,6 +447,7 @@ def main():
         args.power is not None,
         args.clocks is not None,
         args.offset is not None,
+        args.mem_offset is not None,
         args.fan is not None,
         parsed_curve is not None,
         args.reset,
@@ -447,6 +463,7 @@ def main():
             min_clock=min_clk,
             max_clock=max_clk,
             offset_mhz=args.offset,
+            mem_offset_mhz=args.mem_offset,
             fan_speed=args.fan,
             fan_curve=parsed_curve,
             interval=args.interval,
