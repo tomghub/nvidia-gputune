@@ -49,6 +49,7 @@ chmod +x nv-gputune.py
 | `--power WATTS` | `-p` | Set power limit in Watts (e.g. `100`) |
 | `--clocks MIN MAX` | `-c` | Lock min/max GPU clock range in MHz (e.g. `300 1860`) |
 | `--offset MHZ` | `-o` | Set core clock offset in MHz (e.g. `100` or `-50`) |
+| `--mem-offset MHZ` | `-m` | Set memory clock offset in MHz (e.g. `500` or `-200`) |
 | `--fan SPEED` | `-f` | Set fixed fan speed in % (default: unchanged / auto; use `--reset` to restore auto) |
 | `--fan-curve PAIRS` | | Run continuous fan curve with `TEMP:SPEED` pairs, e.g. `59:0,60:30,70:45,80:75,90:100` (`0` = auto / Zero-RPM; default: disabled) |
 | `--interval SEC` | | Polling interval in seconds for `--fan-curve` (default: `2.0`) |
