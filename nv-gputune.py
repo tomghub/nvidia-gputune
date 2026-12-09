@@ -73,6 +73,8 @@ def load_nvml():
     lib.nvmlDeviceGetMemClkVfOffset.restype = ctypes.c_int
     lib.nvmlDeviceGetClockInfo.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]
     lib.nvmlDeviceGetClockInfo.restype = ctypes.c_int
+    lib.nvmlDeviceGetMaxClockInfo.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]
+    lib.nvmlDeviceGetMaxClockInfo.restype = ctypes.c_int
 
     # Sensors & Utilization
     lib.nvmlDeviceGetTemperature.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]
@@ -278,6 +280,8 @@ def print_status(lib, handle, gpu_index):
     cur_off = ctypes.c_int()
     mem_clk = ctypes.c_uint()
     mem_off = ctypes.c_int()
+    max_gfx_clk = ctypes.c_uint()
+    max_mem_clk = ctypes.c_uint()
     pwr_mw = ctypes.c_uint()
     lim_mw = ctypes.c_uint()
     def_mw = ctypes.c_uint()
@@ -292,6 +296,8 @@ def print_status(lib, handle, gpu_index):
     off_str = f"{cur_off.value:+d} MHz" if query_val(lib.nvmlDeviceGetGpcClkVfOffset, handle, ctypes.byref(cur_off)) else "N/A"
     mem_str = f"{mem_clk.value} MHz" if query_val(lib.nvmlDeviceGetClockInfo, handle, NVML_CLOCK_MEM, ctypes.byref(mem_clk)) else "N/A"
     mem_off_str = f"{mem_off.value:+d} MHz" if query_val(lib.nvmlDeviceGetMemClkVfOffset, handle, ctypes.byref(mem_off)) else "N/A"
+    max_gfx_str = f"{max_gfx_clk.value} MHz" if query_val(lib.nvmlDeviceGetMaxClockInfo, handle, NVML_CLOCK_GRAPHICS, ctypes.byref(max_gfx_clk)) else "N/A"
+    max_mem_str = f"{max_mem_clk.value} MHz" if query_val(lib.nvmlDeviceGetMaxClockInfo, handle, NVML_CLOCK_MEM, ctypes.byref(max_mem_clk)) else "N/A"
 
     pwr_str = f"{pwr_mw.value / 1000:.1f} W" if query_val(lib.nvmlDeviceGetPowerUsage, handle, ctypes.byref(pwr_mw)) else "N/A"
     lim_str = f"{lim_mw.value / 1000:.1f} W" if query_val(lib.nvmlDeviceGetPowerManagementLimit, handle, ctypes.byref(lim_mw)) else "N/A"
@@ -314,7 +320,7 @@ def print_status(lib, handle, gpu_index):
 
     print(f"=== GPU {gpu_index}: {gpu_name} ===")
     print(f"Load        : {util_str} | P-State: {pstate_str}")
-    print(f"GPU-Clock   : {gfx_str} | VRAM-Clock: {mem_str}")
+    print(f"GPU-Clock   : {gfx_str} (Max: {max_gfx_str}) | VRAM-Clock: {mem_str} (Max: {max_mem_str})")
     print(f"Offsets     : Core: {off_str} | Memory: {mem_off_str}")
     print(f"Power       : {pwr_str} / Limit: {lim_str} (Standard: {def_str}, Range: {range_str})")
     print(f"Temperature : {temp_str} | Fan-speed: {fan_str} (Fans: {num_fans}, Range: {min_fan}–{max_fan} %)")
