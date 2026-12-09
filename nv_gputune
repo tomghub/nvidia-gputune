@@ -44,12 +44,14 @@ case "$1" in
         MIN_CLOCK=$(get_cfg "nv_gputune.min_clock")
         MAX_CLOCK=$(get_cfg "nv_gputune.max_clock")
         OFFSET=$(get_cfg "nv_gputune.offset")
+		MEM_OFFSET=$(get_cfg "nv_gputune.mem_offset")
         FAN_CURVE=$(get_cfg "nv_gputune.fan_curve")
 
         ARGS=()
         [ -n "$POWER" ] && ARGS+=(-p "$POWER")
         [ -n "$MIN_CLOCK" ] && [ -n "$MAX_CLOCK" ] && ARGS+=(-c "$MIN_CLOCK" "$MAX_CLOCK")
         [ -n "$OFFSET" ] && ARGS+=(-o "$OFFSET")
+		[ -n "$MEM_OFFSET" ] && ARGS+=(-m "$MEM_OFFSET")
 
         if [ -n "$FAN_CURVE" ] && [ "$FAN_CURVE" != "auto" ]; then
             python3 -u "$SCRIPT" "${ARGS[@]}" --fan-curve "$FAN_CURVE" > "$LOGFILE" 2>&1 &
