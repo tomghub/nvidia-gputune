@@ -23,3 +23,5 @@ chmod +x /userdata/system/services/nv_gputune
 
 batocera-services enable nv_gputune
 batocera-services start nv_gputune
+
+echo "nvidia-gputune installed."
