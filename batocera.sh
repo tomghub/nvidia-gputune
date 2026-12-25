@@ -1,3 +1,5 @@
+#install script for Batocera
+
 is_batocera() {
     if [ -r /etc/os-release ] && grep -qiE '^(ID|NAME)=.*batocera' /etc/os-release; then
         return 0
