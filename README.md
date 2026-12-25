@@ -149,6 +149,9 @@ sudo systemctl enable --now nv-gputune.service
 
 Batocera uses a read-only root filesystem across most of the OS, so persistent user scripts and services live under `/userdata`. Download both `nv-gputune.py` and the `nv_gputune` service script from this repository: place `nv-gputune.py` under `/userdata/system/add-ons/` and `nv_gputune` in `/userdata/system/services/` (keep the exact filename without `.sh` or hyphens). On start, the service script creates a symlink in `/usr/bin`, so `nv-gputune` can be run from anywhere without a full path.
 
+Quick Installation:
+curl -fsSL  https://raw.githubusercontent.com/tomghub/nvidia-gputune/main/batocera.sh | sh
+
 ***1. Download both files:***
 
 ```bash
