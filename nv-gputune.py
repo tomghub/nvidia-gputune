@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-#Drafted with Google AI assistance, reviewed and tested on hardware
+# Drafted with Google AI assistance, reviewed and tested on hardware
 
 import argparse
 import ctypes
@@ -32,6 +32,13 @@ def load_nvml():
     else:
         raise RuntimeError("Could not load libnvidia-ml.so.1.")
 
+    def opt(name, argtypes):
+        fn = getattr(lib, name, None)
+        if fn:
+            fn.argtypes, fn.restype = argtypes, ctypes.c_int
+        else:
+            setattr(lib, name, None)
+
     lib.nvmlInit.restype = ctypes.c_int
     lib.nvmlShutdown.restype = ctypes.c_int
     lib.nvmlErrorString.argtypes = [ctypes.c_int]
@@ -58,25 +65,11 @@ def load_nvml():
     lib.nvmlDeviceGetPowerUsage.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint)]
     lib.nvmlDeviceGetPowerUsage.restype = ctypes.c_int
 
-    # Clocks & Offset
-    lib.nvmlDeviceSetGpuLockedClocks.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint]
-    lib.nvmlDeviceSetGpuLockedClocks.restype = ctypes.c_int
-    lib.nvmlDeviceResetGpuLockedClocks.argtypes = [ctypes.c_void_p]
-    lib.nvmlDeviceResetGpuLockedClocks.restype = ctypes.c_int
-    lib.nvmlDeviceSetGpcClkVfOffset.argtypes = [ctypes.c_void_p, ctypes.c_int]
-    lib.nvmlDeviceSetGpcClkVfOffset.restype = ctypes.c_int
-    lib.nvmlDeviceGetGpcClkVfOffset.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)]
-    lib.nvmlDeviceGetGpcClkVfOffset.restype = ctypes.c_int
-    lib.nvmlDeviceSetMemClkVfOffset.argtypes = [ctypes.c_void_p, ctypes.c_int]
-    lib.nvmlDeviceSetMemClkVfOffset.restype = ctypes.c_int
-    lib.nvmlDeviceGetMemClkVfOffset.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)]
-    lib.nvmlDeviceGetMemClkVfOffset.restype = ctypes.c_int
+    # Clocks & Sensors
     lib.nvmlDeviceGetClockInfo.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]
     lib.nvmlDeviceGetClockInfo.restype = ctypes.c_int
     lib.nvmlDeviceGetMaxClockInfo.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]
     lib.nvmlDeviceGetMaxClockInfo.restype = ctypes.c_int
-
-    # Sensors & Utilization
     lib.nvmlDeviceGetTemperature.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_uint)]
     lib.nvmlDeviceGetTemperature.restype = ctypes.c_int
     lib.nvmlDeviceGetFanSpeed.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint)]
@@ -86,19 +79,17 @@ def load_nvml():
     lib.nvmlDeviceGetPerformanceState.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)]
     lib.nvmlDeviceGetPerformanceState.restype = ctypes.c_int
 
-    # Fan Control (Driver 515+)
-    lib.nvmlDeviceGetNumFans.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint)]
-    lib.nvmlDeviceGetNumFans.restype = ctypes.c_int
-    lib.nvmlDeviceGetMinMaxFanSpeed.argtypes = [
-        ctypes.c_void_p,
-        ctypes.POINTER(ctypes.c_uint),
-        ctypes.POINTER(ctypes.c_uint),
-    ]
-    lib.nvmlDeviceGetMinMaxFanSpeed.restype = ctypes.c_int
-    lib.nvmlDeviceSetFanSpeed_v2.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint]
-    lib.nvmlDeviceSetFanSpeed_v2.restype = ctypes.c_int
-    lib.nvmlDeviceSetDefaultFanSpeed_v2.argtypes = [ctypes.c_void_p, ctypes.c_uint]
-    lib.nvmlDeviceSetDefaultFanSpeed_v2.restype = ctypes.c_int
+    # Optional / newer driver functions (missing on legacy drivers -> None)
+    opt("nvmlDeviceSetGpuLockedClocks", [ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint])
+    opt("nvmlDeviceResetGpuLockedClocks", [ctypes.c_void_p])
+    opt("nvmlDeviceSetGpcClkVfOffset", [ctypes.c_void_p, ctypes.c_int])
+    opt("nvmlDeviceGetGpcClkVfOffset", [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)])
+    opt("nvmlDeviceSetMemClkVfOffset", [ctypes.c_void_p, ctypes.c_int])
+    opt("nvmlDeviceGetMemClkVfOffset", [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)])
+    opt("nvmlDeviceGetNumFans", [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint)])
+    opt("nvmlDeviceGetMinMaxFanSpeed", [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint), ctypes.POINTER(ctypes.c_uint)])
+    opt("nvmlDeviceSetFanSpeed_v2", [ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint])
+    opt("nvmlDeviceSetDefaultFanSpeed_v2", [ctypes.c_void_p, ctypes.c_uint])
 
     return lib
 
@@ -111,9 +102,15 @@ def check_rc(lib, rc, action):
         raise RuntimeError(f"{action} failed: {msg}{hint}")
 
 
+def call_nvml(lib, fn, *args, action="NVML"):
+    if fn is None:
+        raise RuntimeError(f"{action} failed: Not supported by this driver")
+    check_rc(lib, fn(*args), action)
+
+
 def query_val(fn, *args):
     """Run an NVML query safely and return True on success."""
-    return fn(*args) == 0
+    return fn is not None and fn(*args) == 0
 
 
 def get_fan_info(lib, handle):
@@ -129,12 +126,12 @@ def get_fan_info(lib, handle):
 
 def set_fans_speed(lib, handle, num_fans, speed):
     for fan_idx in range(num_fans):
-        check_rc(lib, lib.nvmlDeviceSetFanSpeed_v2(handle, fan_idx, speed), f"SetFanSpeed(fan={fan_idx})")
+        call_nvml(lib, lib.nvmlDeviceSetFanSpeed_v2, handle, fan_idx, speed, action=f"SetFanSpeed(fan={fan_idx})")
 
 
 def reset_fans_default(lib, handle, num_fans):
     for fan_idx in range(num_fans):
-        check_rc(lib, lib.nvmlDeviceSetDefaultFanSpeed_v2(handle, fan_idx), f"ResetFanSpeed(fan={fan_idx})")
+        call_nvml(lib, lib.nvmlDeviceSetDefaultFanSpeed_v2, handle, fan_idx, action=f"ResetFanSpeed(fan={fan_idx})")
 
 
 def parse_fan_curve(spec):
@@ -174,6 +171,9 @@ def interpolate_fan_speed(temp, curve):
 
 
 def run_fan_curve(lib, handle, curve, interval=2.0, hysteresis=2):
+    if not lib.nvmlDeviceSetFanSpeed_v2 or not lib.nvmlDeviceSetDefaultFanSpeed_v2:
+        raise RuntimeError("Fan control requires NVIDIA driver 515+")
+
     num_fans, min_fan, max_fan = get_fan_info(lib, handle)
     stop_event = threading.Event()
 
@@ -225,8 +225,10 @@ def run_fan_curve(lib, handle, curve, interval=2.0, hysteresis=2):
         signal.signal(signal.SIGINT, prev_sigint)
         signal.signal(signal.SIGTERM, prev_sigterm)
         print("\nRestoring automatic fan control...")
-        reset_fans_default(lib, handle, num_fans)
+        for fan_idx in range(num_fans):
+            query_val(lib.nvmlDeviceSetDefaultFanSpeed_v2, handle, fan_idx)
         print("Automatic fan control restored.")
+
 
 def read_batocera_fan_curve(conf_path="/userdata/system/batocera.conf"):
     try:
@@ -271,6 +273,7 @@ def get_active_fan_curve(pidfile="/var/run/nv_gputune.pid"):
         except OSError:
             continue
     return None
+
 
 def print_status(lib, handle, gpu_index):
     name_buf = ctypes.create_string_buffer(96)
@@ -338,6 +341,7 @@ def print_status(lib, handle, gpu_index):
 
     print(f"Fan-curve   : {curve_str}")
 
+
 def configure_gpu(
     gpu_index=0,
     power_watts=None,
@@ -360,18 +364,17 @@ def configure_gpu(
 
         if reset:
             default_mw = ctypes.c_uint()
-            check_rc(
-                lib,
-                lib.nvmlDeviceGetPowerManagementDefaultLimit(handle, ctypes.byref(default_mw)),
-                "GetDefaultPowerLimit",
-            )
-            check_rc(lib, lib.nvmlDeviceSetPowerManagementLimit(handle, default_mw.value), "ResetPowerLimit")
-            check_rc(lib, lib.nvmlDeviceResetGpuLockedClocks(handle), "ResetLockedClocks")
-            check_rc(lib, lib.nvmlDeviceSetGpcClkVfOffset(handle, 0), "ResetOffset")
+            if query_val(lib.nvmlDeviceGetPowerManagementDefaultLimit, handle, ctypes.byref(default_mw)):
+                rc = lib.nvmlDeviceSetPowerManagementLimit(handle, default_mw.value)
+                if rc not in (0, 3):
+                    check_rc(lib, rc, "ResetPowerLimit")
+            query_val(lib.nvmlDeviceResetGpuLockedClocks, handle)
+            query_val(lib.nvmlDeviceSetGpcClkVfOffset, handle, 0)
             query_val(lib.nvmlDeviceSetMemClkVfOffset, handle, 0)
             num_fans, _, _ = get_fan_info(lib, handle)
-            reset_fans_default(lib, handle, num_fans)
-            print(f"Reset ready: Powerlimit={default_mw.value // 1000} W, reverted clocks/fans, Offsets=0 MHz")
+            for fan_idx in range(num_fans):
+                query_val(lib.nvmlDeviceSetDefaultFanSpeed_v2, handle, fan_idx)
+            print("Reset ready (reverted Powerlimit/Clocks/Offsets/Fans where supported).")
 
         if power_watts is not None:
             limit_mw = int(round(power_watts * 1000))
@@ -382,7 +385,7 @@ def configure_gpu(
 
         if min_clock is not None and max_clock is not None:
             if min_clock == 0 and max_clock == 0:
-                check_rc(lib, lib.nvmlDeviceResetGpuLockedClocks(handle), "ResetLockedClocks")
+                call_nvml(lib, lib.nvmlDeviceResetGpuLockedClocks, handle, action="ResetLockedClocks")
                 print("Clockspeed lock removed (default)")
             else:
                 if max_clock == 0:
@@ -393,21 +396,25 @@ def configure_gpu(
                         "GetMaxClock",
                     )
                     max_clock = hw_max.value
-                check_rc(lib, lib.nvmlDeviceSetGpuLockedClocks(handle, min_clock, max_clock), "SetLockedClocks")
+                call_nvml(lib, lib.nvmlDeviceSetGpuLockedClocks, handle, min_clock, max_clock, action="SetLockedClocks")
                 print(f"Clockspeed limited to: {min_clock} - {max_clock} MHz")
 
         if offset_mhz is not None:
-            check_rc(lib, lib.nvmlDeviceSetGpcClkVfOffset(handle, offset_mhz), "SetOffset")
+            call_nvml(lib, lib.nvmlDeviceSetGpcClkVfOffset, handle, offset_mhz, action="SetOffset")
             cur_off = ctypes.c_int()
-            check_rc(lib, lib.nvmlDeviceGetGpcClkVfOffset(handle, ctypes.byref(cur_off)), "GetOffset")
-            print(f"Core-Offset changed: {cur_off.value:+d} MHz")
+            if query_val(lib.nvmlDeviceGetGpcClkVfOffset, handle, ctypes.byref(cur_off)):
+                print(f"Core-Offset changed: {cur_off.value:+d} MHz")
+            else:
+                print(f"Core-Offset changed: {offset_mhz:+d} MHz")
 
         if mem_offset_mhz is not None:
-            check_rc(lib, lib.nvmlDeviceSetMemClkVfOffset(handle, mem_offset_mhz), "SetMemOffset")
+            call_nvml(lib, lib.nvmlDeviceSetMemClkVfOffset, handle, mem_offset_mhz, action="SetMemOffset")
             cur_mem_off = ctypes.c_int()
-            check_rc(lib, lib.nvmlDeviceGetMemClkVfOffset(handle, ctypes.byref(cur_mem_off)), "GetMemOffset")
-            print(f"Mem-Offset changed: {cur_mem_off.value:+d} MHz")
-        
+            if query_val(lib.nvmlDeviceGetMemClkVfOffset, handle, ctypes.byref(cur_mem_off)):
+                print(f"Mem-Offset changed: {cur_mem_off.value:+d} MHz")
+            else:
+                print(f"Mem-Offset changed: {mem_offset_mhz:+d} MHz")
+
         if fan_speed is not None:
             num_fans, min_fan, max_fan = get_fan_info(lib, handle)
             clamped = max(min_fan, min(max_fan, fan_speed))
@@ -497,4 +504,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
