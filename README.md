@@ -31,6 +31,30 @@ Originally written for Batocera, where curve-based undervolting is unavailable.
 
 ---
 
+## Compatibility & Support Matrix
+
+`nv-gputune` requires **Batocera v38+** (for `batocera-services`) and an active **proprietary / open NVIDIA driver** (`nouveau` is not supported because it does not implement NVML).
+
+| Feature / Flag | Kepler (`GTX 6xx/7xx`)<br>Legacy `470.x` | Maxwell (`GTX 750/9xx`)<br>Driver `535+` | Pascal (`GTX 10xx`)<br>Driver `535+` | Turing & newer (`GTX 16xx / RTX 20xx–50xx`)<br>Driver `535+` |
+| :--- | :---: | :---: | :---: | :---: |
+| Status & Sensors (`-s`) | ✅ | ✅ | ✅ | ✅ |
+| Reset to Defaults (`-r`) | ✅ | ✅ | ✅ | ✅ |
+| Power Limit (`-p`) | ⚠️ | ⚠️ | ✅ | ✅ |
+| Fan Speed & Curve (`-f`, `--fan-curve`) | ❌ | ✅ | ✅ | ✅ |
+| Core & Memory Offset (`-o`, `-m`) | ❌ | ❌ | ✅ | ✅ |
+| Locked Clocks (`-c`) | ❌ | ❌ | ❌ | ✅ |
+
+**Legend:** ✅ Supported · ⚠️ Depends on card/VBIOS · ❌ Not supported
+
+### Notes
+* **Legacy Drivers (`390.x` / `470.x`):** Monitoring (`-s`), reset (`-r`), and power limits (`-p`, if unlocked) work. Fan control (`515+`), clock offsets (`515+`/`520+`), and locked clocks are unavailable.
+* **Power Limit (`-p`):** Entry-level cards without external power connectors (e.g. GT 710/730, some GTX 750s) and many **laptop GPUs** lock power limits in VBIOS and return `Not Supported`.
+* **Laptop / Optimus GPUs:** Fan control (`-f`, `--fan-curve`) is usually controlled by the laptop's EC firmware and not exposed via NVML.
+* **Locked Clocks (`-c`):** Hardware support starts with Volta / Turing (`GTX 16xx` / `RTX 20xx` and newer).
+* **Memory Offset (`-m`):** NVML uses the effective memory clock rate (e.g. `+1000` in `nv-gputune` corresponds to `+500 MHz` in tools like Afterburner).
+
+---
+
 ## Installation
 
 Clone the repository or download `nv-gputune.py` and make it executable:
