@@ -5,6 +5,8 @@ It has **zero external Python dependencies** and works reliably on both **X11** 
 Designed for quick power limiting, clock locking, core clock offsets (e.g. for indirect undervolting), and checking current GPU temperature and fan speed.
 Originally written for Batocera, where curve-based undervolting is unavailable.
 
+Please note that not all Nvidia cards are supporting all features, see Support Matrix below.
+
 ---
 
 ## Features
