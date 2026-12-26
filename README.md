@@ -25,15 +25,13 @@ Originally written for Batocera, where curve-based undervolting is unavailable.
 
 ## Requirements
 
-- Linux with the **proprietary Nvidia driver** installed (providing `libnvidia-ml.so.1`)
+- Linux with the **proprietary Nvidia driver** installed (providing `libnvidia-ml.so.1`, `nouveau` is not supported)
 - **Python 3**
 - `sudo` / root privileges to modify power limits, clocks, and offsets *(status queries work without `sudo`)*
 
 ---
 
-## Compatibility & Support Matrix
-
-`nv-gputune` requires an active **proprietary / open NVIDIA driver** (`nouveau` is not supported because it does not implement NVML).
+## Support Matrix
 
 | Feature / Flag | Kepler (`GTX 6xx/7xx`)<br>Legacy `470.x` | Maxwell (`GTX 750/9xx`)<br>Driver `535+` | Pascal (`GTX 10xx`)<br>Driver `535+` | Turing & newer (`GTX 16xx / RTX 20xx–50xx`)<br>Driver `535+` |
 | :--- | :---: | :---: | :---: | :---: |
