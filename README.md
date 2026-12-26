@@ -37,8 +37,6 @@ Please note that not all Nvidia cards are supporting all features, see Support M
 
 | Feature / Flag | Kepler (`GTX 6xx/7xx`)<br>Legacy `470.x` | Maxwell (`GTX 750/9xx`)<br>Driver `535+` | Pascal (`GTX 10xx`)<br>Driver `535+` | Turing & newer (`GTX 16xx / RTX 20xx–50xx`)<br>Driver `535+` |
 | :--- | :---: | :---: | :---: | :---: |
-| Status & Sensors (`-s`) | ✅ | ✅ | ✅ | ✅ |
-| Reset to Defaults (`-r`) | ✅ | ✅ | ✅ | ✅ |
 | Power Limit (`-p`) | ⚠️ | ⚠️ | ✅ | ✅ |
 | Fan Speed & Curve (`-f`, `--fan-curve`) | ❌ | ✅ | ✅ | ✅ |
 | Core & Memory Offset (`-o`, `-m`) | ❌ | ❌ | ✅ | ✅ |
