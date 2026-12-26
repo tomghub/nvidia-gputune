@@ -33,7 +33,7 @@ Originally written for Batocera, where curve-based undervolting is unavailable.
 
 ## Compatibility & Support Matrix
 
-`nv-gputune` requires **Batocera v38+** (for `batocera-services`) and an active **proprietary / open NVIDIA driver** (`nouveau` is not supported because it does not implement NVML).
+`nv-gputune` requires an active **proprietary / open NVIDIA driver** (`nouveau` is not supported because it does not implement NVML).
 
 | Feature / Flag | Kepler (`GTX 6xx/7xx`)<br>Legacy `470.x` | Maxwell (`GTX 750/9xx`)<br>Driver `535+` | Pascal (`GTX 10xx`)<br>Driver `535+` | Turing & newer (`GTX 16xx / RTX 20xx–50xx`)<br>Driver `535+` |
 | :--- | :---: | :---: | :---: | :---: |
@@ -171,7 +171,7 @@ sudo systemctl enable --now nv-gputune.service
 
 ## Batocera
 
-Batocera uses a read-only root filesystem across most of the OS, so persistent user scripts and services live under `/userdata`. Download both `nv-gputune.py` and the `nv_gputune` service script from this repository: place `nv-gputune.py` under `/userdata/system/add-ons/` and `nv_gputune` in `/userdata/system/services/` (keep the exact filename without `.sh` or hyphens). On start, the service script creates a symlink in `/usr/bin`, so `nv-gputune` can be run from anywhere without a full path.
+Batocera uses a read-only root filesystem across most of the OS, so persistent user scripts and services live under `/userdata`. Download both `nv-gputune.py` and the `nv_gputune` service script from this repository: place `nv-gputune.py` under `/userdata/system/add-ons/` and `nv_gputune` in `/userdata/system/services/` (keep the exact filename without `.sh` or hyphens). On start, the service script creates a symlink in `/usr/bin`, so `nv-gputune` can be run from anywhere without a full path. Because of the service script, at least Batocera 38 or higher is required.
 
 Quick Installation:
 curl -fsSL  https://raw.githubusercontent.com/tomghub/nvidia-gputune/main/batocera.sh | sh
