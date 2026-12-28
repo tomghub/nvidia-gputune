@@ -4,10 +4,14 @@
 set -eu
 
 REPO="https://raw.githubusercontent.com/tomghub/nvidia-gputune/main"
+
 ADDON_DIR="/userdata/system/add-ons"
 SERVICE_DIR="/userdata/system/services"
-SCRIPT_BIN="${ADDON_DIR}/nv-gputune.py"
+
+SCRIPT_NAME="nv-gputune.py"
 SERVICE_NAME="nv_gputune"
+
+SCRIPT_BIN="${ADDON_DIR}/${SCRIPT_NAME}"
 SERVICE_BIN="${SERVICE_DIR}/${SERVICE_NAME}"
 
 is_batocera() {
@@ -43,8 +47,8 @@ fi
 
 mkdir -p "$ADDON_DIR" "$SERVICE_DIR"
 
-curl -fsSL -o "${SCRIPT_BIN}" "${REPO}/nv-gputune.py"
-curl -fsSL -o "${SERVICE_BIN}" "${REPO}/${SERVICE_NAME}"
+curl -fsSL -o "$SCRIPT_BIN" "${REPO_RAW}/${SCRIPT_NAME}"
+curl -fsSL -o "$SERVICE_BIN" "${REPO_RAW}/${SERVICE_NAME}"
 
 chmod +x "$SCRIPT_BIN" "$SERVICE_BIN"
 
