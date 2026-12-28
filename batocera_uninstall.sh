@@ -16,6 +16,6 @@ rm -f "$SCRIPT_BIN" "$SERVICE_BIN" "$LINK_BIN" 2>/dev/null || true
 
 #remove batocera.conf entries
 [[ -f /userdata/system/batocera.conf ]] && \
-    sed -i '/^nv_gputune/d' /userdata/system/batocera.conf
+    sed -i '/^nv_gputune/d' /userdata/system/batocera.conf 2>/dev/null || true
 
 echo "nvidia-gputune uninstalled."
