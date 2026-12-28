@@ -10,7 +10,7 @@ SERVICE_DIR="/userdata/system/services"
 
 SCRIPT_NAME="nv-gputune.py"
 SERVICE_NAME="nv_gputune"
-UNINSTALL_NAME="nv-gputune_uninstall.sh"
+UNINSTALL_NAME="batocera_uninstall.sh"
 
 SCRIPT_BIN="${ADDON_DIR}/${SCRIPT_NAME}"
 UNINSTALL_BIN="${ADDON_DIR}/${UNINSTALL_NAME}"
