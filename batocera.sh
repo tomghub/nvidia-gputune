@@ -35,7 +35,7 @@ configure_batocera_conf() {
 
     sed -i '/^#nv_gputune/d' "$bconf"
     cat <<'EOF' >> "$bconf"
-#nv_gputune.gpu=YOURMODEL
+#nv_gputune.gpu=YOURMODEL #e.g. 1660
 #nv_gputune.power=100
 #nv_gputune.min_clock=300
 #nv_gputune.max_clock=1860
