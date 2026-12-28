@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # nvidia-gputune install script for Batocera 38+
 # script needs batocera-services which was implemented in Batocera 38
 set -eu
@@ -10,8 +10,10 @@ SERVICE_DIR="/userdata/system/services"
 
 SCRIPT_NAME="nv-gputune.py"
 SERVICE_NAME="nv_gputune"
+UNINSTALL_NAME="nv-gputune_uninstall.sh"
 
 SCRIPT_BIN="${ADDON_DIR}/${SCRIPT_NAME}"
+UNINSTALL_BIN="${ADDON_DIR}/${UNINSTALL_NAME}"
 SERVICE_BIN="${SERVICE_DIR}/${SERVICE_NAME}"
 
 is_batocera() {
@@ -25,6 +27,21 @@ has_nvidia_gpu() {
         fi
     done
     return 1
+}
+
+configure_batocera_conf() {
+    local bconf="/userdata/system/batocera.conf"
+    [[ -f "$bconf" ]] || return 0
+
+    sed -i '/^#nv_gputune/d' "$bconf"
+    cat <<'EOF' >> "$bconf"
+#nv_gputune.gpu=YOURMODEL
+#nv_gputune.power=100
+#nv_gputune.min_clock=300
+#nv_gputune.max_clock=1860
+#nv_gputune.offset=100
+#nv_gputune.fan_curve=59:0,60:30,70:45,80:75,90:100
+EOF
 }
 
 if ! is_batocera; then
@@ -47,12 +64,17 @@ fi
 
 mkdir -p "$ADDON_DIR" "$SERVICE_DIR"
 
-curl -fsSL -o "$SCRIPT_BIN" "${REPO_RAW}/${SCRIPT_NAME}"
-curl -fsSL -o "$SERVICE_BIN" "${REPO_RAW}/${SERVICE_NAME}"
+curl -fsSL -o "$SCRIPT_BIN" "${REPO}/${SCRIPT_NAME}"
+curl -fsSL -o "$UNINSTALL_BIN" "${REPO}/${UNINSTALL_NAME}"
+curl -fsSL -o "$SERVICE_BIN" "${REPO}/${SERVICE_NAME}"
 
-chmod +x "$SCRIPT_BIN" "$SERVICE_BIN"
+chmod +x "$SCRIPT_BIN" "$SERVICE_BIN" "$UNINSTALL_BIN"
 
+# enable service
 batocera-services enable "$SERVICE_NAME"
-batocera-services restart "$SERVICE_NAME" 2>/dev/null || batocera-services start "$SERVICE_NAME"
+batocera-services restart "$SERVICE_NAME" 2>/dev/null || batocera-services start "$SERVICE_NAME" || true
 
-echo "nvidia-gputune installed."
+# add some defaults to batocera.conf
+configure_batocera_conf
+
+echo "nvidia-gputune installed. Explore with nv-gputune command or check nv_gputune entries in batocera.conf."
